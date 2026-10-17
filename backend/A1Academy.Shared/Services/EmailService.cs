@@ -26,7 +26,9 @@ namespace A1Academy.Shared.Services
             var emailSettings = _configuration.GetSection("EmailSettings");
             
             var email = new MimeMessage();
-            email.From.Add(new MailboxAddress(emailSettings["SenderName"], emailSettings["SenderEmail"]));
+            var senderEmail = emailSettings["SenderEmail"]
+                ?? throw new InvalidOperationException("EmailSettings:SenderEmail is not configured.");
+            email.From.Add(new MailboxAddress(emailSettings["SenderName"], senderEmail));
             email.To.Add(MailboxAddress.Parse(toEmail));
             email.Subject = subject;
 

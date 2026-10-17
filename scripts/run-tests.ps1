@@ -6,6 +6,8 @@
 .DESCRIPTION
     backend   dotnet test (xUnit), everything except the Selenium Category=E2E suite.
     frontend  Vitest with coverage.
+    quality   oxlint on the frontend, then the SonarCloud Quality Gate and metrics of the latest
+              analysis (scripts/sonar-report.ps1; the analysis itself runs in sonarcloud.yml).
     e2e       Selenium journeys in a real browser, against the full stack.
     load      JMeter plans, against the full stack.
 
@@ -19,10 +21,11 @@
 .EXAMPLE
     ./scripts/run-tests.ps1                               # every layer
     ./scripts/run-tests.ps1 -Layer backend,frontend       # the two that need no Docker
+    ./scripts/run-tests.ps1 -Layer quality                # lint + SonarCloud Quality Gate
     ./scripts/run-tests.ps1 -Layer load -LoadProfile stress -KeepStack
 #>
 param(
-    [ValidateSet('all', 'backend', 'frontend', 'e2e', 'load')]
+    [ValidateSet('all', 'backend', 'frontend', 'quality', 'e2e', 'load')]
     [string[]]$Layer = 'all',
 
     [ValidateSet('smoke', 'baseline', 'stress', 'spike')]
@@ -135,6 +138,24 @@ if (Test-Selected 'frontend') {
     finally {
         Pop-Location
     }
+}
+
+if (Test-Selected 'quality') {
+    Write-Host "`n=== Code quality (oxlint + SonarCloud) ===" -ForegroundColor Cyan
+    Push-Location (Join-Path $repoRoot 'frontend')
+    try {
+        if (-not (Test-Path 'node_modules')) { npm install }
+        npm run lint
+        $lintPassed = $LASTEXITCODE -eq 0
+    }
+    finally {
+        Pop-Location
+    }
+
+    & (Join-Path $PSScriptRoot 'sonar-report.ps1')
+    $gatePassed = $LASTEXITCODE -eq 0
+    $detail = 'oxlint {0}; SonarCloud Quality Gate {1}' -f ($(if ($lintPassed) { 'clean' } else { 'errors' }), $(if ($gatePassed) { 'passed' } else { 'FAILED' }))
+    Add-Result 'Code quality' ($lintPassed -and $gatePassed) '-' '-' $detail
 }
 
 $needsStack = (Test-Selected 'e2e') -or (Test-Selected 'load')

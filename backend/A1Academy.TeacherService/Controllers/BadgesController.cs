@@ -60,15 +60,21 @@ namespace A1Academy.TeacherService.Controllers
                 return Forbid();
             }
 
+            // [Required] already rejects a missing id with 400; this just unwraps the values.
+            if (dto.StudentId is not int studentId || dto.MasterBadgeTemplateId is not int templateId)
+            {
+                return BadRequest(new { message = "StudentId and MasterBadgeTemplateId are required." });
+            }
+
             // Verify template exists
-            var template = await _context.MasterBadgeTemplates.FindAsync(dto.MasterBadgeTemplateId);
+            var template = await _context.MasterBadgeTemplates.FindAsync(templateId);
             if (template == null)
             {
                 return NotFound(new { message = "Badge template not found." });
             }
 
             // Verify student exists
-            var student = await _context.Users.FirstOrDefaultAsync(u => u.Id == dto.StudentId && u.Role == "Student");
+            var student = await _context.Users.FirstOrDefaultAsync(u => u.Id == studentId && u.Role == "Student");
             if (student == null)
             {
                 return NotFound(new { message = "Student not found." });
@@ -77,7 +83,7 @@ namespace A1Academy.TeacherService.Controllers
             // (Optional) Verify the student is enrolled in one of the teacher's classes
             var hasEnrollment = await _context.Enrollments
                 .Include(e => e.Class)
-                .AnyAsync(e => e.StudentId == dto.StudentId && e.Class != null && e.Class.TeacherId == teacherId);
+                .AnyAsync(e => e.StudentId == studentId && e.Class != null && e.Class.TeacherId == teacherId);
 
             if (!hasEnrollment)
             {
@@ -86,8 +92,8 @@ namespace A1Academy.TeacherService.Controllers
 
             var studentBadge = new StudentBadge
             {
-                StudentId = dto.StudentId.Value,
-                MasterBadgeTemplateId = dto.MasterBadgeTemplateId.Value,
+                StudentId = studentId,
+                MasterBadgeTemplateId = templateId,
                 AwardedByTeacherId = teacherId,
                 Comments = dto.Comments,
                 AwardedAt = DateTime.UtcNow

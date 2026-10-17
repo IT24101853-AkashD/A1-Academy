@@ -13,12 +13,17 @@ on:
     branches: [ "main" ]
     paths:
       - 'backend/**'
+      - 'scripts/sonar-report.ps1'
       - '.github/workflows/sonarcloud.yml'
   pull_request:
     branches: [ "main" ]
     paths:
       - 'backend/**'
+      - 'scripts/sonar-report.ps1'
       - '.github/workflows/sonarcloud.yml'
+  # Re-analyse main by hand from the Actions tab ("Run workflow"), e.g. after changing the
+  # Quality Gate in SonarCloud.
+  workflow_dispatch:
 
 env:
   SONAR_ORGANIZATION: it24101853-akashdt
@@ -30,7 +35,7 @@ jobs:
     # PRs from forks and from Dependabot get no repository secrets, so the scan can't authenticate
     # there; skip instead of failing (Dependabot PRs are still checked by the service CIs' tests).
     if: >-
-      github.event_name == 'push' ||
+      github.event_name != 'pull_request' ||
       (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
 
     steps:
@@ -97,3 +102,16 @@ jobs:
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+
+    # The gate's conditions and the project metrics on the run page, next to the verdict, so a
+    # red check shows which condition failed without opening SonarCloud.
+    - name: Write code quality summary
+      if: always()
+      shell: pwsh
+      env:
+        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        $prArgs = if ($env:PR_NUMBER) { @{ PullRequest = $env:PR_NUMBER } } else { @{} }
+        ./scripts/sonar-report.ps1 @prArgs -Issues -Markdown >> $env:GITHUB_STEP_SUMMARY
+        exit 0

@@ -30,8 +30,8 @@ namespace A1Academy.StudentService.Controllers
                 .Select(sb => new
                 {
                     sb.Id,
-                    StudentName = sb.Student.FirstName + " " + (sb.Student.LastName ?? ""),
-                    BadgeName = sb.MasterBadgeTemplate.Name,
+                    StudentName = sb.Student!.FirstName + " " + (sb.Student.LastName ?? ""),
+                    BadgeName = sb.MasterBadgeTemplate!.Name,
                     BadgeIcon = sb.MasterBadgeTemplate.IconName,
                     TeacherName = sb.AwardedByTeacher != null ? (sb.AwardedByTeacher.FirstName + " " + sb.AwardedByTeacher.LastName) : "System",
                     sb.Comments,

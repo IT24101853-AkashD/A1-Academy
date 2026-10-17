@@ -242,6 +242,7 @@ namespace A1Academy.AuthService.Controllers
                 var userInfoString = await response.Content.ReadAsStringAsync();
                 var payload = System.Text.Json.JsonDocument.Parse(userInfoString).RootElement;
                 var email = payload.GetProperty("email").GetString();
+                if (string.IsNullOrWhiteSpace(email)) return Unauthorized("Google account has no email address.");
                 var givenName = payload.TryGetProperty("given_name", out var gn) ? gn.GetString() : "Student";
                 var familyName = payload.TryGetProperty("family_name", out var fn) ? fn.GetString() : "";
 

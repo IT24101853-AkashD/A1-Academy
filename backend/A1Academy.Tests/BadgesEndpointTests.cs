@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using A1Academy.Shared.Data;
 using A1Academy.Shared.Data.Models;
 using A1Academy.Tests.Fixtures;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -114,6 +115,13 @@ public class BadgesEndpointTests : IClassFixture<ApiWebApplicationFactory>
             Comments = "Excellent job!"
         });
 
-        res.EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+
+        using var verifyScope = _factory.Services.CreateScope();
+        var db = verifyScope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var awarded = await db.StudentBadges.SingleAsync(b => b.StudentId == studentLogin.userId);
+        Assert.Equal(templateId, awarded.MasterBadgeTemplateId);
+        Assert.Equal(teacherLogin.userId, awarded.AwardedByTeacherId);
+        Assert.Equal("Excellent job!", awarded.Comments);
     }
 }

@@ -156,8 +156,9 @@ Local ports: Auth `5185`, Admin `5219`, Teacher `5194`, Student `5208`, Gateway 
 Every layer runs with one command, and the same layers run in CI (see the Test Pipeline below):
 
 ```powershell
-./scripts/run-tests.ps1                          # all four layers
+./scripts/run-tests.ps1                          # every layer
 ./scripts/run-tests.ps1 -Layer backend,frontend  # the two that need no Docker
+./scripts/run-tests.ps1 -Layer quality           # oxlint + SonarCloud Quality Gate and metrics
 ./scripts/run-tests.ps1 -Layer load -LoadProfile stress
 ```
 
@@ -173,19 +174,20 @@ stack, so run `docker compose down` first; the script stops with a message if yo
 | **Browser E2E** | Selenium (xUnit, `Category=E2E`) | `./scripts/run-tests.ps1 -Layer e2e` | Docker |
 | **Browser E2E** | WebdriverIO | `cd frontend && npm run e2e` | The test stack and the frontend on `http://localhost:5173` |
 | **Load** | JMeter | `./scripts/run-tests.ps1 -Layer load` | Docker, Java; see [performance/jmeter/README.md](performance/jmeter/README.md) |
+| **Code quality** | SonarCloud, oxlint | `./scripts/sonar-report.ps1 -Issues` | Internet access (reads the latest analysis from the SonarCloud API) |
 
 Reports land in `test-results/`, `frontend/reports/`, `frontend/coverage/` and
 `performance/jmeter/results/` (HTML dashboards). None of these are committed.
 
-**Current results** (16 October 2026)
+**Current results** (17 October 2026)
 
 | Layer | Tests | Result |
 |---|---|---|
 | Backend unit + integration (xUnit) | 252 | All passing |
-| Frontend components (Vitest, 20 files) | 170 | All passing |
+| Frontend components (Vitest, 20 files) | 168 | All passing |
 | Browser E2E: Selenium journey + WebdriverIO (3 specs) | 1 + 14 | All passing |
 | Load: JMeter login at 50 / 100 / 200 users | 3,500 requests | 0% errors; slowest response 1.96 s (limit 5 s) |
-| SonarCloud on `main` | 85.7% coverage, 0 bugs, 2.3% duplication | Quality Gate passed |
+| SonarCloud on `main` | 85.7% coverage (91.6% on new code), 0 bugs, 0 vulnerabilities, 0 hotspots, 2.0% duplication, A/A/A ratings | Quality Gate passed |
 
 ### SE3112 Microservice Testing Pipeline
 
@@ -200,7 +202,7 @@ the group did not take. Architecture overview: [docs/SE3112-Testing-Architecture
 | **Unit testing & mocking** | Akash | xUnit `[Theory]`/`[InlineData]`, Moq, EF Core InMemory, WebApplicationFactory | `backend/A1Academy.Tests/` (e.g. `AccountStatusTransitionsTests.cs`, `UsersEndpointTests.cs`, `EmailServiceTests.cs`) | `dotnet test backend/A1Academy.Tests/A1Academy.Tests.csproj --filter "Category!=E2E"` |
 | **UI / E2E testing** | Piranavan | Selenium (xUnit `Category=E2E`), WebdriverIO | `backend/A1Academy.Tests/E2E/`, `frontend/e2e/tests/` | `./scripts/run-tests.ps1 -Layer e2e` |
 | **Load & performance testing** | Heshan | Apache JMeter (smoke / baseline / stress / spike profiles) | `performance/jmeter/` | `./scripts/run-tests.ps1 -Layer load -LoadProfile stress` |
-| **Code quality & metrics** | INKARAN | SonarCloud (SonarScanner for .NET), coverlet coverage, ESLint | `.github/workflows/sonarcloud.yml` | Open a PR touching `backend/`; the gate result is on the PR and the [dashboard](https://sonarcloud.io/project/overview?id=IT24101853-AkashD_A1-Academy) |
+| **Code quality & metrics** | INKARAN | SonarCloud (SonarScanner for .NET), coverlet coverage, oxlint | `.github/workflows/sonarcloud.yml`, `scripts/sonar-report.ps1` | `./scripts/run-tests.ps1 -Layer quality`, then the [dashboard](https://sonarcloud.io/project/overview?id=IT24101853-AkashD_A1-Academy); in CI, every PR touching `backend/` gets the gate as a check |
 
 **Tool setup:** .NET 10 SDK, Node.js 22, Docker Desktop and Java 17. JMeter 5.6 is downloaded
 into `.tools/` by `run-load-test.sh` if it is missing. SonarCloud needs the `SONAR_TOKEN`
@@ -210,7 +212,8 @@ repository secret and Automatic Analysis turned off.
 followed by one **Pipeline result** check. The backend, frontend and SonarCloud jobs run on the
 code itself. The E2E and load jobs first start the full microservice stack (gateway, four
 services, PostgreSQL, Kafka, Mailpit) as a throwaway staging environment. Every job writes its
-own section to the run summary, which is the single report for the whole run. Raw reports
+own section to the run summary, which is the single report for the whole run. The SonarCloud
+workflow adds a Code quality section with the gate's conditions, the metrics and the open issues. Raw reports
 (TRX, JUnit, coverage, JMeter HTML dashboards) are uploaded as artifacts.
 
 ---
@@ -226,7 +229,7 @@ Build, test and deploy are separate jobs, so a red check names the stage that fa
 | `ci-{auth,admin,teacher,student}.yml` | PRs and merges touching that service or `Shared` | Tests, builds the Docker image; on `main` pushes it and deploys |
 | `ci-gateway.yml` | PRs and merges touching the gateway | Builds; on `main` pushes and deploys |
 | `deploy-containerapp.yml` | Called by the service pipelines (main only) | Deploys the commit's image, restarts the app, waits for `/health/ready = 200` |
-| `sonarcloud.yml` | PRs and merges touching `backend/` | Static analysis + coverage; **fails if the Quality Gate fails** |
+| `sonarcloud.yml` | PRs and merges touching `backend/`, and by hand | Static analysis + coverage; **fails if the Quality Gate fails**; writes the gate conditions and metrics to the run summary |
 | `main_a1-academy-frontend.yml` | Every merge to `main`; PRs touching `frontend/` | Lint + build; on `main` deploys to Azure Web App |
 
 - **Test Pipeline:** the E2E and load jobs start the whole system with
