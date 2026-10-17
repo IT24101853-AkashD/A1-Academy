@@ -187,6 +187,32 @@ Reports land in `test-results/`, `frontend/reports/`, `frontend/coverage/` and
 | Load: JMeter login at 50 / 100 / 200 users | 3,500 requests | 0% errors; slowest response 1.96 s (limit 5 s) |
 | SonarCloud on `main` | 85.7% coverage, 0 bugs, 2.3% duplication | Quality Gate passed |
 
+### SE3112 Microservice Testing Pipeline
+
+The SE3112 take-home builds on this SE3022 codebase. The group set up the automation: the
+**Test Pipeline** workflow and `scripts/run-tests.ps1` run every layer, and **SonarCloud Quality
+Gate** runs the static analysis. Each member owns one testing area. Mutation testing is the area
+the group did not take. Architecture overview: [docs/SE3112-Testing-Architecture.pdf](docs/SE3112-Testing-Architecture.pdf).
+
+| Area | Owner | Tools | Where | Live demo command |
+|---|---|---|---|---|
+| **Test automation (group)** | All, maintained by INKARAN | GitHub Actions, PowerShell | `.github/workflows/test-pipeline.yml`, `scripts/run-tests.ps1`, `scripts/ci-summary.sh`, `.github/actions/start-test-stack` | Actions tab > Test Pipeline > **Run workflow**, or `./scripts/run-tests.ps1` |
+| **Unit testing & mocking** | Akash | xUnit `[Theory]`/`[InlineData]`, Moq, EF Core InMemory, WebApplicationFactory | `backend/A1Academy.Tests/` (e.g. `AccountStatusTransitionsTests.cs`, `UsersEndpointTests.cs`, `EmailServiceTests.cs`) | `dotnet test backend/A1Academy.Tests/A1Academy.Tests.csproj --filter "Category!=E2E"` |
+| **UI / E2E testing** | Piranavan | Selenium (xUnit `Category=E2E`), WebdriverIO | `backend/A1Academy.Tests/E2E/`, `frontend/e2e/tests/` | `./scripts/run-tests.ps1 -Layer e2e` |
+| **Load & performance testing** | Heshan | Apache JMeter (smoke / baseline / stress / spike profiles) | `performance/jmeter/` | `./scripts/run-tests.ps1 -Layer load -LoadProfile stress` |
+| **Code quality & metrics** | INKARAN | SonarCloud (SonarScanner for .NET), coverlet coverage, ESLint | `.github/workflows/sonarcloud.yml` | Open a PR touching `backend/`; the gate result is on the PR and the [dashboard](https://sonarcloud.io/project/overview?id=IT24101853-AkashD_A1-Academy) |
+
+**Tool setup:** .NET 10 SDK, Node.js 22, Docker Desktop and Java 17. JMeter 5.6 is downloaded
+into `.tools/` by `run-load-test.sh` if it is missing. SonarCloud needs the `SONAR_TOKEN`
+repository secret and Automatic Analysis turned off.
+
+**How the layers are linked:** every PR to `main` triggers the Test Pipeline: four parallel jobs
+followed by one **Pipeline result** check. The backend, frontend and SonarCloud jobs run on the
+code itself. The E2E and load jobs first start the full microservice stack (gateway, four
+services, PostgreSQL, Kafka, Mailpit) as a throwaway staging environment. Every job writes its
+own section to the run summary, which is the single report for the whole run. Raw reports
+(TRX, JUnit, coverage, JMeter HTML dashboards) are uploaded as artifacts.
+
 ---
 
 ## CI/CD

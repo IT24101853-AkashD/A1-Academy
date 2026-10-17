@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SE3112 Testing Architecture</title>
+<style>
+  @page { size: A4 landscape; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 9.5pt/1.35 "Segoe UI", Arial, sans-serif; color: #1d2433; background: #fff; }
+  h1 { font-size: 16pt; margin: 0; }
+  .sub { color: #5a6475; margin: 2px 0 8px; }
+  h2 { font-size: 10.5pt; margin: 0 0 4px; color: #2f4b8a; text-transform: uppercase; letter-spacing: .04em; }
+  .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 10px; }
+  .box { border: 1px solid #c9d2e3; border-radius: 6px; padding: 7px 9px; }
+  svg text { font-family: "Segoe UI", Arial, sans-serif; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.6pt; }
+  th, td { text-align: left; padding: 3px 5px; border-bottom: 1px solid #e1e6f0; vertical-align: top; }
+  th { background: #eef2fa; }
+  code { font: 8pt Consolas, monospace; background: #f3f5f9; padding: 0 2px; border-radius: 2px; }
+  ul { margin: 2px 0 0 16px; padding: 0; }
+  li { margin-bottom: 2px; }
+  .full { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+<h1>A1 Academy: Microservice Testing Pipeline</h1>
+<div class="sub">SE3112 Advanced Software Engineering · base code: SE3022 CSP project (ASP.NET Core 10 microservices + React) · INKARAN · Akash · Piranavan · Heshan</div>
+
+<div class="grid">
+  <div class="box">
+    <h2>System under test (SE3022)</h2>
+    <svg viewBox="0 0 460 200" width="100%" role="img" aria-label="Architecture diagram">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a6475"/></marker></defs>
+      <g font-size="10">
+        <rect x="5" y="80" width="85" height="40" rx="5" fill="#e8f0ff" stroke="#2f4b8a"/>
+        <text x="47" y="97" text-anchor="middle">React frontend</text><text x="47" y="111" text-anchor="middle" fill="#5a6475">Vite</text>
+        <rect x="115" y="80" width="85" height="40" rx="5" fill="#e8f0ff" stroke="#2f4b8a"/>
+        <text x="157" y="97" text-anchor="middle">API Gateway</text><text x="157" y="111" text-anchor="middle" fill="#5a6475">YARP</text>
+        <g fill="#eaf7ee" stroke="#2c7a4b">
+          <rect x="230" y="10" width="95" height="32" rx="5"/><rect x="230" y="58" width="95" height="32" rx="5"/>
+          <rect x="230" y="106" width="95" height="32" rx="5"/><rect x="230" y="154" width="95" height="32" rx="5"/>
+        </g>
+        <text x="277" y="30" text-anchor="middle">Auth service</text><text x="277" y="78" text-anchor="middle">Admin service</text>
+        <text x="277" y="126" text-anchor="middle">Teacher service</text><text x="277" y="174" text-anchor="middle">Student service</text>
+        <rect x="360" y="45" width="92" height="36" rx="5" fill="#fff4e0" stroke="#a86a00"/><text x="406" y="67" text-anchor="middle">PostgreSQL</text>
+        <rect x="360" y="115" width="92" height="36" rx="5" fill="#fff4e0" stroke="#a86a00"/><text x="406" y="131" text-anchor="middle">Kafka</text><text x="406" y="144" text-anchor="middle" fill="#5a6475" font-size="8.5">(Event Hubs on Azure)</text>
+        <g stroke="#5a6475" fill="none" marker-end="url(#a)">
+          <path d="M90 100 H113"/><path d="M200 95 L228 28"/><path d="M200 98 L228 74"/><path d="M200 102 L228 122"/><path d="M200 105 L228 168"/>
+          <path d="M325 26 L358 58"/><path d="M325 74 L358 64"/><path d="M325 122 L358 128"/><path d="M325 170 L358 140"/>
+        </g>
+      </g>
+    </svg>
+    <ul>
+      <li>Four ASP.NET Core 10 services share <code>A1Academy.Shared</code> (EF Core model, Kafka, email, health checks).</li>
+      <li>Production: Azure Container Apps + Azure Web App, auto-deployed from <code>main</code> via GitHub OIDC.</li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <h2>Test automation (group)</h2>
+    <svg viewBox="0 0 440 175" width="100%" role="img" aria-label="Pipeline diagram">
+      <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a6475"/></marker></defs>
+      <g font-size="9.5">
+        <rect x="2" y="68" width="78" height="40" rx="5" fill="#f3f5f9" stroke="#5a6475"/><text x="41" y="85" text-anchor="middle">PR / push /</text><text x="41" y="98" text-anchor="middle">Run workflow</text>
+        <g stroke="#2f4b8a" fill="#e8f0ff">
+          <rect x="105" y="4" width="160" height="28" rx="4"/><rect x="105" y="38" width="160" height="28" rx="4"/>
+          <rect x="105" y="72" width="160" height="28" rx="4"/><rect x="105" y="106" width="160" height="28" rx="4"/>
+        </g>
+        <rect x="105" y="142" width="160" height="28" rx="4" fill="#fff4e0" stroke="#a86a00"/>
+        <text x="185" y="22" text-anchor="middle">Backend tests: xUnit + Moq</text>
+        <text x="185" y="56" text-anchor="middle">Frontend: ESLint + Vitest</text>
+        <text x="185" y="90" text-anchor="middle">E2E: Selenium + WebdriverIO</text>
+        <text x="185" y="124" text-anchor="middle">Load: JMeter profiles</text>
+        <text x="185" y="160" text-anchor="middle">SonarCloud Quality Gate</text>
+        <rect x="300" y="44" width="135" height="52" rx="5" fill="#eaf7ee" stroke="#2c7a4b"/>
+        <text x="367" y="64" text-anchor="middle">Pipeline result check</text><text x="367" y="78" text-anchor="middle" fill="#5a6475">+ unified run summary</text><text x="367" y="90" text-anchor="middle" fill="#5a6475">+ report artifacts</text>
+        <rect x="300" y="142" width="135" height="28" rx="5" fill="#eaf7ee" stroke="#2c7a4b"/><text x="367" y="160" text-anchor="middle">Red/green check on PR</text>
+        <g stroke="#5a6475" fill="none" marker-end="url(#b)">
+          <path d="M80 82 L103 18"/><path d="M80 85 L103 52"/><path d="M80 88 L103 86"/><path d="M80 92 L103 118"/><path d="M80 96 L103 154"/>
+          <path d="M265 18 L298 56"/><path d="M265 52 L298 64"/><path d="M265 86 L298 76"/><path d="M265 120 L298 86"/><path d="M265 156 H298"/>
+        </g>
+        <text x="270" y="108" fill="#a86a00" font-size="8">staging stack</text>
+      </g>
+    </svg>
+    <ul>
+      <li><b>CI:</b> <code>.github/workflows/test-pipeline.yml</code> runs 4 parallel jobs. E2E and load first start the whole stack (<code>docker-compose.test.yml</code>) in the <code>staging</code> environment.</li>
+      <li><b>Local:</b> <code>./scripts/run-tests.ps1 [-Layer backend,frontend,e2e,load] [-LoadProfile stress]</code> prints one combined result table.</li>
+    </ul>
+  </div>
+
+  <div class="box full">
+    <h2>Individual testing areas</h2>
+    <table>
+      <tr><th style="width:15%">Area / owner</th><th style="width:21%">Tools</th><th>What it shows</th><th style="width:22%">Result (16 Oct 2026)</th></tr>
+      <tr><td><b>Unit testing &amp; mocking</b><br>Akash</td><td>xUnit <code>[Theory]</code>, Moq, EF Core InMemory, WebApplicationFactory</td><td>Parameterised cases cover the whole account-status state machine and the input validation. Moq test doubles stand in for the email service and Kafka, so service logic is isolated. Mock <code>Verify</code> checks the side effects.</td><td>252 backend tests passing; 85.7% coverage</td></tr>
+      <tr><td><b>UI / E2E testing</b><br>Piranavan</td><td>Selenium WebDriver (xUnit), WebdriverIO</td><td>Real-browser journeys against the running microservices: sign-up with OTP captured by Mailpit, teacher login, role-based dashboard access.</td><td>1 Selenium journey + 14 WebdriverIO tests passing</td></tr>
+      <tr><td><b>Load &amp; performance</b><br>Heshan</td><td>Apache JMeter (non-GUI), HTML dashboard</td><td>Profiles: smoke 10, baseline 50, stress 100 and spike 200 virtual users on <code>POST /api/auth/login</code> via the gateway. Assertions check HTTP 200, a token in the body and a 5 s limit per request. The run fails if the error rate or p95 limit is broken.</td><td>3,500 requests at 50/100/200 users: 0% errors, max 1.96 s</td></tr>
+      <tr><td><b>Code quality &amp; metrics</b><br>INKARAN</td><td>SonarCloud (SonarScanner .NET), coverlet, ESLint</td><td>Bugs, vulnerabilities, security hotspots, code smells, cognitive complexity, duplication, technical debt ratio and coverage on new code. The PR check fails if the Quality Gate fails (<code>sonar.qualitygate.wait=true</code>).</td><td>Quality Gate passed; 0 bugs; 2.3% duplication</td></tr>
+    </table>
+  </div>
+</div>
+</body>
+</html>
