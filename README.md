@@ -198,11 +198,11 @@ the group did not take. Architecture overview: [docs/SE3112-Testing-Architecture
 
 | Area | Owner | Tools | Where | Live demo command |
 |---|---|---|---|---|
-| **Test automation (group)** | All, maintained by INKARAN | GitHub Actions, PowerShell | `.github/workflows/test-pipeline.yml`, `scripts/run-tests.ps1`, `scripts/ci-summary.sh`, `.github/actions/start-test-stack` | Actions tab > Test Pipeline > **Run workflow**, or `./scripts/run-tests.ps1` |
+| **Test automation (group)** | All, maintained by Inkaran | GitHub Actions, PowerShell | `.github/workflows/test-pipeline.yml`, `scripts/run-tests.ps1`, `scripts/ci-summary.sh`, `.github/actions/start-test-stack` | Actions tab > Test Pipeline > **Run workflow**, or `./scripts/run-tests.ps1` |
 | **Unit testing & mocking** | Akash | xUnit `[Theory]`/`[InlineData]`, Moq, EF Core InMemory, WebApplicationFactory | `backend/A1Academy.Tests/` (e.g. `AccountStatusTransitionsTests.cs`, `UsersEndpointTests.cs`, `EmailServiceTests.cs`) | `dotnet test backend/A1Academy.Tests/A1Academy.Tests.csproj --filter "Category!=E2E"` |
 | **UI / E2E testing** | Piranavan | Selenium (xUnit `Category=E2E`), WebdriverIO | `backend/A1Academy.Tests/E2E/`, `frontend/e2e/tests/` | `./scripts/run-tests.ps1 -Layer e2e` |
 | **Load & performance testing** | Heshan | Apache JMeter (smoke / baseline / stress / spike profiles) | `performance/jmeter/` | `./scripts/run-tests.ps1 -Layer load -LoadProfile stress` |
-| **Code quality & metrics** | INKARAN | SonarCloud (SonarScanner for .NET), coverlet coverage, oxlint | `.github/workflows/sonarcloud.yml`, `scripts/sonar-report.ps1` | `./scripts/run-tests.ps1 -Layer quality`, then the [dashboard](https://sonarcloud.io/project/overview?id=IT24101853-AkashD_A1-Academy); in CI, every PR touching `backend/` gets the gate as a check |
+| **Code quality & metrics** | Inkaran | SonarCloud (SonarScanner for .NET), coverlet coverage, oxlint | `.github/workflows/sonarcloud.yml`, `scripts/sonar-report.ps1` | `./scripts/run-tests.ps1 -Layer quality`, then the [dashboard](https://sonarcloud.io/project/overview?id=IT24101853-AkashD_A1-Academy); in CI, every PR touching `backend/` gets the gate as a check |
 
 **Tool setup:** .NET 10 SDK, Node.js 22, Docker Desktop and Java 17. JMeter 5.6 is downloaded
 into `.tools/` by `run-load-test.sh` if it is missing. SonarCloud needs the `SONAR_TOKEN`
