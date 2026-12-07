@@ -16,7 +16,9 @@
     "e2e": "wdio run wdio.conf.cjs",
     "e2e:teacher": "wdio run wdio.conf.cjs --grep 'E2E: Teacher'",
     "e2e:login": "wdio run wdio.conf.cjs --grep 'Login Flow'",
-    "e2e:dashboard": "wdio run wdio.conf.cjs --grep 'Dashboard'"
+    "e2e:dashboard": "wdio run wdio.conf.cjs --grep 'Dashboard'",
+    "build:demo": "vite build --mode demo",
+    "dev:demo": "vite --mode demo"
   },
   "dependencies": {
     "@react-oauth/google": "^0.13.5",

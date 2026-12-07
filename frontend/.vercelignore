@@ -1,0 +1,9 @@
+# Local copies and build output are not part of the deployment.
+* - Copy*
+node_modules
+dist
+coverage
+reports
+e2e
+.env
+.env.local

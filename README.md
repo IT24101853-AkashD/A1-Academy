@@ -16,11 +16,37 @@ governed by role-based access control:
 
 | | URL |
 |---|---|
-| **Live site** | https://a1-academy-frontend-d4d6h7fuhebqbyfm.malaysiawest-01.azurewebsites.net |
-| **API (gateway)** | https://a1academy-gateway.greenfield-88918092.malaysiawest.azurecontainerapps.io |
-| **API docs (Swagger UI)** | https://a1academy-gateway.greenfield-88918092.malaysiawest.azurecontainerapps.io/swagger |
+| **Live demo** | https://a1-academy-demo.vercel.app (frontend in demo mode, see [Live Demo](#live-demo)) |
 | **Code quality** | [SonarCloud dashboard](https://sonarcloud.io/project/overview?id=IT24101853-AkashD_A1-Academy) |
 | **Project board** | [JIRA project AA](https://my-team-n7l64tjy.atlassian.net/issues/?jql=project+%3D+%22AA%22) |
+
+---
+
+## Live Demo
+
+**https://a1-academy-demo.vercel.app**
+
+The Azure deployment is no longer running, so the public site is the frontend on Vercel in
+**demo mode**. In demo mode the frontend does not call the backend. A mock API in the browser
+(`frontend/src/demo/`) answers every request, using the same routes, validation rules and JSON
+shapes as the real services. It starts with sample data. Your changes are kept in your browser
+only, and **Reset demo data** in the yellow banner puts the sample data back.
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@a1academy.demo` | `Demo@123` |
+| Teacher | `teacher@a1academy.demo` | `Demo@123` |
+| Student | `student@a1academy.demo` | `Demo@123` |
+
+- To sign up, enter **any 5-digit code** as the email verification code (no email is sent).
+- "Sign in with Google" logs you in as the demo student.
+- Excel exports and file downloads work. Uploaded files over 300 KB are listed but not stored.
+
+Run demo mode locally with `npm run dev:demo`. Build it with `npm run build:demo`, which is the
+build command in `frontend/vercel.json`. The normal `npm run dev` / `npm run build` don't include
+the mock API.
+
+To redeploy from `frontend/`, run `npx vercel deploy --prod`.
 
 ---
 
@@ -123,6 +149,9 @@ npm run dev                                    # http://localhost:5173
 ```
 
 `frontend/.env.development` already points the app at the local gateway (`http://localhost:5100`).
+
+No Docker? Run `npm run dev:demo` instead. The app then runs on the in-browser mock API (see
+[Live Demo](#live-demo)) and needs no backend.
 
 ### 3. Optional: verify Kafka end to end
 
@@ -266,6 +295,9 @@ Build, test and deploy are separate jobs, so a red check names the stage that fa
 ---
 
 ## Production (Azure)
+
+> **Status: offline.** The Azure resources below are no longer running. The public site is now
+> the [Live Demo](#live-demo) on Vercel. This section describes how production was set up.
 
 | Resource | Name |
 |---|---|
